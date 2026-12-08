@@ -18,6 +18,13 @@ describe('página de regalos', () => {
     expect(html).toContain('Como afiliado de Amazon');
   });
 
+  test('cada producto lleva su foto, servida por Amazon y con texto alternativo', () => {
+    const imgs = [...renderGiftsPage().matchAll(/<img src="([^"]+)" alt="([^"]+)"/g)];
+    expect(imgs.length).toBe(items.length);
+    expect(new Set(imgs.map((m) => m[1])).size).toBe(items.length);
+    for (const m of imgs) expect(m[1]).toMatch(/^https:\/\/m\.media-amazon\.com\/images\/I\/[\w+-]+\._AC_SL240_\.jpg$/);
+  });
+
   test('Android abre la app con intent y vuelve a la web si no está', () => {
     const app = appUrlFor(url, ANDROID)!;
     expect(app).toStartWith('intent://www.amazon.es/dp/B09BFT7NZJ?tag=devknives-21#Intent;');
