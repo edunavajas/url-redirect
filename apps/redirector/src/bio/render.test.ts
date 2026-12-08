@@ -212,7 +212,7 @@ describe('renderBioPage', () => {
       [block({ type: 'section', title: 'Vídeos' })]
     );
     expect(html).toMatch(/<h2 class="section-title[^>]*>Vídeos<\/h2>/);
-    expect(html).not.toContain('<a ');
+    expect(html.split('<div class="blocks">')[1]).not.toContain('<a ');
   });
 
   test('section: se intercala por position dentro de .blocks', () => {
@@ -386,5 +386,23 @@ describe('socialIconFor', () => {
 describe('escapeHtml', () => {
   test('escapa los 5 caracteres', () => {
     expect(escapeHtml(`<a href="x">'&`)).toBe('&lt;a href=&quot;x&quot;&gt;&#39;&amp;');
+  });
+});
+
+describe('destacado de regalos', () => {
+  test('va justo bajo la cabecera, antes de cualquier enlace', () => {
+    const html = renderBioPage(null, []);
+    const at = html.indexOf('href="/regalos"');
+    expect(at).toBeGreaterThan(html.indexOf('</header>'));
+    expect(at).toBeLessThan(html.indexOf('<div class="blocks">'));
+  });
+
+  test('GIFTS_BANNER_DISABLED=true lo quita', () => {
+    process.env.GIFTS_BANNER_DISABLED = 'true';
+    try {
+      expect(renderBioPage(null, [])).not.toContain('href="/regalos"');
+    } finally {
+      delete process.env.GIFTS_BANNER_DISABLED;
+    }
   });
 });

@@ -105,6 +105,13 @@ h1{font-size:22px;font-weight:600;letter-spacing:-0.02em}
 .social-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.22);color:#fff}
 .social-btn:active{transform:scale(0.965);transition-duration:120ms}
 .blocks{display:flex;flex-direction:column;gap:14px}
+.gifts{display:block;text-decoration:none;color:#111;text-align:center;border-radius:24px;padding:26px 20px 22px;margin-top:22px;
+  background:linear-gradient(135deg,#ffb84d,#ff9900 55%,#ff7a00);box-shadow:0 12px 36px rgba(255,153,0,0.28)}
+.gifts-icon{display:block;font-size:46px;line-height:1}
+.gifts-title{display:block;font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-top:8px}
+.gifts-sub{display:block;font-size:15px;margin-top:6px}
+.gifts-btn{display:inline-block;margin-top:14px;background:#111;color:#fff;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:700}
+.gifts:active{transform:scale(0.98)}
 .section-title{
   font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.09em;
   color:rgba(255,255,255,0.42);text-align:center;margin:18px 0 2px;
@@ -256,6 +263,12 @@ function renderLink(block: BioBlock): string {
   </a>`;
 }
 
+// Destacado de temporada. Se quita sin tocar código con GIFTS_BANNER_DISABLED=true (y reiniciando).
+function renderGiftsBanner(): string {
+  if (process.env.GIFTS_BANNER_DISABLED === 'true') return '';
+  return `<a class="gifts enter" ${anim()} href="/regalos"><span class="gifts-icon" aria-hidden="true">🎁</span><span class="gifts-title">Mira aquí los regalos</span><span class="gifts-sub">Para quien le gustan los ordenadores y los cacharros</span><span class="gifts-btn">Ver la lista →</span></a>`;
+}
+
 function renderSection(block: BioBlock): string {
   const title = (block.title || '').trim();
   if (!title) return '';
@@ -279,6 +292,7 @@ export function renderBioPage(profile: BioProfile | null, blocks: BioBlock[]): s
   const pageTitle = escapeHtml(p.seoTitle || name || 'Links');
   const pageDesc = escapeHtml(p.seoDescription || tagline || '');
 
+  const giftsHtml = renderGiftsBanner();
   const socialsHtml = socialBtns.length
     ? `<div class="socials">${socialBtns.map(renderSocial).join('')}</div>`
     : '';
@@ -319,6 +333,7 @@ ${avatar ? `<meta property="og:image" content="${avatar}">` : ''}
     ${name ? `<h1 class="enter" ${anim()}>${escapeHtml(name)}</h1>` : ''}
     ${tagline ? `<p class="tagline enter" ${anim()}>${escapeHtml(tagline)}</p>` : ''}
   </header>
+  ${giftsHtml}
   ${socialsHtml}
   ${emailsHtml}
   <div class="blocks">${blocksHtml}</div>
