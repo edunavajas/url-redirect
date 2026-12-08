@@ -328,6 +328,10 @@ extensible en `deeplink/targets/`). Las respuestas de deep link llevan `Cache-Co
 Control por link: columna `links.deep_link_enabled` (default `true`, toggle en el admin).
 Kill-switch global en caliente: `DEEP_LINKS_DISABLED=true` (leída en cada request, sin redeploy).
 
+## Página de regalos
+
+`/regalos` es una lista fija (`apps/redirector/src/gifts/products.ts`) con enlaces de afiliado de Amazon. La portada la destaca arriba; `GIFTS_BANNER_DISABLED=true` quita el destacado.
+
 ---
 
 ## Variables de Entorno

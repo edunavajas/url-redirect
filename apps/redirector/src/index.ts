@@ -4,6 +4,7 @@ import { runMigrations } from '@url-redirect/db';
 import { getCached, setCache } from './cache';
 import { decideDeepLink } from './deeplink/index';
 import { decideBioAction, buildBioCacheEntry, decideStaleFallback, type BioCacheEntry } from './bio/bioCache';
+import { renderGiftsPage } from './gifts/page';
 import { eq } from 'drizzle-orm';
 import crypto from 'crypto';
 
@@ -17,6 +18,10 @@ await runMigrations();
 
 // Health check
 app.get('/health', (c) => c.json({ status: 'ok', ts: Date.now() }));
+
+// Lista de regalos (antes de /:slug para que no la trate como un enlace corto)
+const giftsHtml = renderGiftsPage();
+app.get('/regalos', (c) => c.html(giftsHtml));
 
 // Redirect principal
 app.get('/:slug', async (c) => {
