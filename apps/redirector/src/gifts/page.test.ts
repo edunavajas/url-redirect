@@ -25,6 +25,19 @@ describe('página de regalos', () => {
     for (const m of imgs) expect(m[1]).toMatch(/^https:\/\/m\.media-amazon\.com\/images\/I\/[\w+-]+\._AC_SL240_\.jpg$/);
   });
 
+  test('en ordenador abre pestaña nueva y en móvil no', () => {
+    const script = renderGiftsPage().split('<script>')[1].split('</script>')[0];
+    const targetFor = (userAgent: string) => {
+      const link: { target?: string } = {};
+      const document = { querySelectorAll: () => [link], addEventListener: () => {} };
+      new Function('document', 'navigator', 'window', script)(document, { userAgent }, {});
+      return link.target;
+    };
+    expect(targetFor('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130')).toBe('_blank');
+    expect(targetFor(ANDROID)).toBeUndefined();
+    expect(targetFor(IPHONE)).toBeUndefined();
+  });
+
   test('Android abre la app con intent y vuelve a la web si no está', () => {
     const app = appUrlFor(url, ANDROID)!;
     expect(app).toStartWith('intent://www.amazon.es/dp/B09BFT7NZJ?tag=devknives-21#Intent;');

@@ -75,6 +75,10 @@ ${sections}
 <script>
 (function(){
 var appUrlFor=${appUrlFor.toString()};
+// En ordenador, cada producto en pestaña nueva; en móvil se queda en la misma para que salte la app.
+if(!/android|iphone|ipad|ipod/i.test(navigator.userAgent)){
+document.querySelectorAll('a.gift').forEach(function(a){a.target='_blank';});
+}
 document.addEventListener('click',function(e){
 var a=e.target&&e.target.closest?e.target.closest('a.gift'):null;
 if(!a)return;
