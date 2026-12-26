@@ -1,6 +1,16 @@
 export const BLOCK_TYPES = ['social', 'link', 'video', 'promo', 'section'] as const;
 export type BlockType = typeof BLOCK_TYPES[number];
 
+// El redirector sirve estas rutas antes de buscar un enlace por nombre.
+export const RESERVED_SLUGS: readonly string[] = ['health', 'regalos'];
+export const SLUG_PATTERN = '[a-zA-Z0-9_\\-]+';
+const validSlug = new RegExp(`^${SLUG_PATTERN}$`);
+
+// La creación ya normaliza a minúsculas. Al editar se conserva la URL exacta.
+export function isValidLinkSlug(slug: string): boolean {
+  return validSlug.test(slug) && !RESERVED_SLUGS.includes(slug);
+}
+
 export function isValidHexColor(v: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(v);
 }

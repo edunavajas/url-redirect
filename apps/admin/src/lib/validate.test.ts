@@ -1,5 +1,22 @@
 import { describe, test, expect } from 'bun:test';
-import { isValidHexColor, isValidHttpUrlOrEmpty, validateBlockInput, parseReorderIds } from './validate';
+import { isValidHexColor, isValidHttpUrlOrEmpty, validateBlockInput, parseReorderIds, isValidLinkSlug } from './validate';
+
+describe('isValidLinkSlug', () => {
+  test('excluye las rutas que el redirector sirve directamente', () => {
+    expect(isValidLinkSlug('health')).toBe(false);
+    expect(isValidLinkSlug('regalos')).toBe(false);
+  });
+  test('permite nombres parecidos y conserva las mayúsculas de una edición', () => {
+    for (const slug of ['regalos-2', 'health_tips', 'Regalos', 'HEALTH']) {
+      expect(isValidLinkSlug(slug)).toBe(true);
+    }
+  });
+  test('requiere un solo segmento con los caracteres permitidos por el formulario', () => {
+    for (const slug of ['', 'a/b', 'dos palabras', 'x?uno', 'x#dos']) {
+      expect(isValidLinkSlug(slug)).toBe(false);
+    }
+  });
+});
 
 describe('isValidHexColor', () => {
   test('válidos', () => {
