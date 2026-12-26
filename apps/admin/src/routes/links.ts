@@ -2,8 +2,11 @@ import { Hono } from 'hono';
 import { db, schema } from '@url-redirect/db';
 import { eq, desc, sql, count } from 'drizzle-orm';
 import { layout } from '../views/layout';
+import { isValidLinkSlug, RESERVED_SLUGS, SLUG_PATTERN } from '../lib/validate';
 
 const links = new Hono();
+const reservedNames = JSON.stringify(RESERVED_SLUGS).replace(/"/g, '&quot;');
+const invalidSlug = '<div class="error">Nombre no válido o reservado. Elige otro nombre.</div>';
 
 // GET /links → listado principal con HTMX
 links.get('/', async (c) => {
@@ -50,12 +53,13 @@ links.get('/', async (c) => {
           </button>
         </div>
         <form hx-post="/api/links" hx-target="#links-table" hx-swap="outerHTML"
-              hx-on::after-request="closeModal('create-modal'); this.reset()">
+              hx-on::after-request="if (event.detail.successful) { closeModal('create-modal'); this.reset() } else { showToast('No se pudo crear el enlace. Comprueba el nombre e inténtalo de nuevo.', 'error') }">
           <div class="form-group">
             <label>Slug (ej: mi-link)</label>
             <div class="input-prefix">
               <span class="prefix">${baseUrl}/</span>
-              <input type="text" name="slug" placeholder="mi-link" pattern="[a-zA-Z0-9_-]+" required>
+              <input type="text" name="slug" placeholder="mi-link" pattern="${SLUG_PATTERN}" required
+                     oninput="this.setCustomValidity(${reservedNames}.includes(this.value.toLowerCase().trim()) ? 'Esta dirección ya la usa la web. Elige otro nombre.' : '')">
             </div>
           </div>
           <div class="form-group">
@@ -245,12 +249,13 @@ links.get('/:id/edit', async (c) => {
       </button>
     </div>
     <form hx-post="/links/${id}/edit" hx-target="#links-table" hx-swap="outerHTML"
-          hx-on::after-request="closeModal('edit-modal')">
+          hx-on::after-request="if (event.detail.successful) { closeModal('edit-modal') } else { showToast('No se pudo guardar el enlace. Comprueba el nombre e inténtalo de nuevo.', 'error') }">
       <div class="form-group">
         <label>Slug</label>
         <div class="input-prefix">
           <span class="prefix">${baseUrl}/</span>
-          <input type="text" name="slug" value="${l.slug}" pattern="[a-zA-Z0-9_-]+" required>
+          <input type="text" name="slug" value="${l.slug}" pattern="${SLUG_PATTERN}" required
+                 oninput="this.setCustomValidity(${reservedNames}.includes(this.value.trim()) ? 'Esta dirección ya la usa la web. Elige otro nombre.' : '')">
         </div>
       </div>
       <div class="form-group">
@@ -288,6 +293,7 @@ links.post('/:id/edit', async (c) => {
   if (!newSlug || !newDestination) {
     return c.html('<div class="error">Slug y destino son requeridos</div>', 400);
   }
+  if (!isValidLinkSlug(newSlug)) return c.html(invalidSlug, 400);
 
   // Get current link values
   const current = await db.select().from(schema.links).where(eq(schema.links.id, id)).limit(1);
@@ -451,6 +457,7 @@ links.post('/', async (c) => {
   if (!slug || !destination) {
     return c.html('<div class="error">Slug y destino son requeridos</div>', 400);
   }
+  if (!isValidLinkSlug(slug)) return c.html(invalidSlug, 400);
 
   try {
     await db.insert(schema.links).values({ slug, destination, title });
